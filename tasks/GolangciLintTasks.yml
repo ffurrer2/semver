@@ -24,7 +24,7 @@ tasks:
     - golangci-lint run --issues-exit-code 0 --tests --config {{.GOLANGCI_LINT_CONFIG}}
     silent: true
 
-  lint:fix:
+  fix:
     desc: Lint Go code and fix errors
     cmds:
     - golangci-lint run --issues-exit-code 0 --tests --config {{.GOLANGCI_LINT_CONFIG}} --fix
