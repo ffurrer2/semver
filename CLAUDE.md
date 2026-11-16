@@ -4,79 +4,50 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A CLI tool and Go library for working with [Semantic Versions](https://semver.org/).
-Module path: `github.com/ffurrer2/semver/v2`. Requires Go 1.26+. MIT-licensed.
+CLI tool and Go library for [Semantic Versions](https://semver.org/). Module path: `github.com/ffurrer2/semver/v2`. The Go version comes from `go.mod` (CI uses `go-version-file`).
 
 ## Commands
 
-Build, test, and lint use [Task](https://taskfile.dev/) (not Make or raw `go` commands):
+Tasks are defined with [Task](https://taskfile.dev/) (`Taskfile.yml` plus `tasks/*.yml`):
 
 ```shell
-task build                # Static binary → artifacts/bin/ (CGO_ENABLED=0, ldflags)
-task test                 # go test -race -covermode atomic ./... + coverage HTML
-task lint                 # golangci-lint + markdownlint + yamllint
-task fmt                  # go mod edit -fmt + gofumpt --extra + goimports
-task golangcilint:lint    # golangci-lint only
-task clean                # rm -rf artifacts/
+task build               # static binary → artifacts/bin/ (CGO_ENABLED=0, version injected via ldflags)
+task test                # go test -race with coverage → artifacts/coverage-results/, then container-structure-test
+task go:test             # Go tests only (no Docker needed)
+task lint                # golangci-lint + markdownlint + yamllint
+task golangcilint:lint   # golangci-lint only (config: .github/linters/.golangci.yml)
+task fmt                 # go mod edit -fmt + gofumpt -extra + goimports -local <module>
 ```
 
-Run a single test package:
+`golangcilint:lint` runs with `--issues-exit-code 0`, so it never fails. Read its output; don't rely on the exit code.
+
+Tests use Ginkgo/Gomega (each package has a `*_suite_test.go`). Run a single package or a focused spec:
 
 ```shell
-go test -race -v ./pkg/semver/...
+go test -race ./pkg/semver/...
+go test -race ./pkg/semver/... -ginkgo.focus="NextMajor"
 ```
-
-Run a single Ginkgo test by label or focus:
-
-```shell
-go test -race -v ./pkg/semver/... -ginkgo.focus="NextMajor"
-```
-
-golangci-lint config lives at `.github/linters/.golangci.yml`.
 
 ## Architecture
 
-```text
-cmd/semver/           CLI (Cobra). One file per subcommand, wired in init().
-pkg/semver/           Public library: Parse, IsValid, CompareTo, Next*, Builder, BySemVer.
-internal/pkg/cli/     CLI plumbing: Apply (per-item stdin) and Map (batch stdin).
-internal/pkg/app/     Version info (linker-injected via ldflags).
-internal/pkg/number/  Generic numeric parsing and comparison.
-internal/pkg/predicate/ Functional combinators (And, Or, Negate) using samber/lo.
-```
+- `pkg/semver/`: the public library (`Parse`, `MustParse`, `IsValid`, `CompareTo`, `Next*`, `Builder`, `BySemVer`). The only internal package it may import is `internal/pkg/number`. Keep it free of Cobra and CLI code.
+- `cmd/semver/`: the Cobra CLI, package `main`. Each subcommand has its own file and registers itself with `rootCmd` (or `nextCmd`) in `init()`.
+- `internal/pkg/cli`: subcommands accept versions as args, or read them from stdin one per line when no args are given. `cli.Apply` handles one item at a time (filter, validate, format). `cli.Map` collects all input first (sort).
+- `internal/pkg/app`: version info. `app.version` is set by ldflags and falls back to `debug.ReadBuildInfo()`.
+- Releases go through GoReleaser (`build/package/.goreleaser.yaml`, `build/package/Dockerfile`). `test/semver_container_test.yml` checks the built image.
 
-Key patterns:
+## SemVer behavior that must not regress
 
-- Subcommands use a dual-input pattern: args present → process directly; no args → read stdin via `cli.Apply` or `cli.Map`.
-- `pkg/semver` must remain a standalone library — no imports of CLI, Cobra, or internal packages (except `internal/pkg/number`).
+- `CompareTo` implements spec §11 precedence: numeric vs. lexical pre-release identifiers, and a larger identifier set wins ties.
+- On a pre-release, `NextMajor/NextMinor/NextPatch` strip the pre-release and build metadata **without incrementing** (`1.0.0-alpha` → `1.0.0`). This is intentional.
+- On overflow, `Next*` panics with the exported `ErrNext*UintOverflow` errors, and tests assert that.
+- `Builder.Build()` returns `(*SemVer, bool)` and does not panic.
 
-## Coding Requirements
+## Conventions
 
-- Every new source file must begin with `// SPDX-License-Identifier: MIT` (or `#` variant for YAML/shell).
-- Formatting: gofumpt (with `--extra`) + goimports (local prefix: `github.com/ffurrer2/semver`). Run `task fmt` before committing.
-- Import order: stdlib, then third-party, then local (`github.com/ffurrer2/semver/v2/...`).
-- Max line length: 160 chars.
-- Linting uses `default: all` with specific disables. depguard strictly restricts imports:
-  - **Allowed**: stdlib, `github.com/ffurrer2/semver/v2`, `github.com/spf13/cobra`, `github.com/samber/lo`, `github.com/onsi` (Ginkgo/Gomega), `github.com/go-task/slim-sprig/v3`
-  - **Denied**: `math/rand` (use `math/rand/v2`), `github.com/pkg/errors` (use stdlib `errors`), `golang.org/x/net/context` (use stdlib `context`)
-  - Adding a new dependency requires updating the depguard allowlist in `.github/linters/.golangci.yml`.
-
-## Testing
-
-- Tests use **Ginkgo v2 / Gomega** (`Describe`/`DescribeTable`), not plain table-driven tests.
-- Each package has a `*_suite_test.go` file that bootstraps Ginkgo.
-- When adding tests, match the style in `pkg/semver/semver_test.go`.
-
-## SemVer Spec Invariants
-
-- `NextMajor/NextMinor/NextPatch` on a prerelease version strips prerelease/build metadata **without incrementing** the numeric component.
-- `CompareTo` implements SemVer spec section 11 (precedence rules). Build metadata does not affect ordering.
-- Overflow in `Next*` panics with exported sentinel errors.
-
-## Release Pipeline
-
-- GoReleaser (`build/package/.goreleaser.yaml`) builds static multi-platform binaries (darwin/linux/windows, amd64/arm64).
-- Docker images published to GHCR and Docker Hub with multi-tag strategy (latest, major, major.minor, full version).
-- Distribution: Homebrew tap (`ffurrer2/tap`), Scoop bucket, GitHub releases with cosign signatures.
-- Version string injected via ldflags into `internal/pkg/app.version` — computed by `scripts/version` script from git tags.
-- CI runs `task test` + `task lint` + GoReleaser snapshot on PRs; full release triggers on `v*.*.*` tags.
+- Every source file (Go, YAML, shell, Markdown) starts with an SPDX header: `// SPDX-License-Identifier: MIT`, `# ...`, or `<!-- ... -->`.
+- Max line length is 160. golangci-lint uses `default: all`.
+- depguard allows only stdlib, `github.com/ffurrer2/semver/v2`, `spf13/cobra`, `samber/lo`, `github.com/onsi`, and `go-task/slim-sprig/v3`. A new dependency must be added to `.github/linters/.golangci.yml`. Its license must also be allowed in `.licensed.yml` (apache-2.0, bsd-3-clause, mit), and `.licenses/` is regenerated with licensed.
+- Use `math/rand/v2`, not `math/rand`. Use stdlib `errors` and `context`, not `pkg/errors` or `x/net/context`.
+- GitHub Actions are pinned by full SHA with a version comment. Renovate manages updates.
+- Commit messages follow Conventional Commits (e.g. `fix(golint): ...`, `chore(deps): ...`).
