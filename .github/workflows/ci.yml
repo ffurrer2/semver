@@ -20,7 +20,7 @@ env:
   # renovate: datasource=github-releases depName=goreleaser packageName=goreleaser/goreleaser versioning=semver
   GORELEASER_VERSION: '2.20.3'
   # renovate: datasource=github-releases depName=task packageName=go-task/task versioning=semver
-  TASK_VERSION: '3.54.0'
+  TASK_VERSION: '3.55.0'
 
 jobs:
   local-build:
