@@ -21,4 +21,4 @@ permissions:
 jobs:
   actionlint:
     name: actionlint
-    uses: ffurrer2/reusable-workflows/.github/workflows/actionlint.yml@ced265add8c7f0c588e489a5eea2d78ed48ec8f9 # v1.8.0
+    uses: ffurrer2/reusable-workflows/.github/workflows/actionlint.yml@d9d439f3735c43be36cb9ce41544b6fe021c514a # v1.10.0
