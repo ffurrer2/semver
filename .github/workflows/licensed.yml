@@ -28,10 +28,10 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      uses: actions/checkout@v7.0.1
 
     - name: Setup Go
-      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      uses: actions/setup-go@v7.1.0
       with:
         go-version-file: './go.mod'
 
@@ -40,12 +40,12 @@ jobs:
         go mod download -x
 
     - name: Setup Ruby
-      uses: ruby/setup-ruby@7eaac3fe3108dfb746bef3a3c1a21344d57923c7 # v1.348.0
+      uses: ruby/setup-ruby@v1.348.0
       with:
         ruby-version: ruby
 
     - name: Setup Licensed
-      uses: licensee/setup-licensed@0d52e575b3258417672be0dff2f115d7db8771d8 # v1.3.2
+      uses: licensee/setup-licensed@v1.3.2
       env:
         GOFLAGS: -mod=vendor
       with:

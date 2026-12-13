@@ -31,28 +31,28 @@ jobs:
       id-token: write
     steps:
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      uses: actions/checkout@v7.0.1
       with:
         fetch-depth: 0
 
     - name: Setup Go
-      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      uses: actions/setup-go@v7.1.0
       with:
         go-version-file: './go.mod'
 
     - name: Setup Task
-      uses: arduino/setup-task@c0bc642852239c2689f73f4ea6459c29405f3c52 # v3.0.0
+      uses: arduino/setup-task@v3.0.0
       with:
         version: ${{ env.TASK_VERSION }}
         repo-token: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Setup GoReleaser
-      uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+      uses: goreleaser/goreleaser-action@v7.3.0
       with:
         install-only: true
 
     - name: Setup cosign
-      uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      uses: sigstore/cosign-installer@v4.1.4
 
     - name: Setup container-structure-test
       run: |
@@ -92,17 +92,17 @@ jobs:
       security-events: write
     steps:
     - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      uses: actions/checkout@v7.0.1
       with:
         fetch-depth: 0
 
     - name: Setup Go
-      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      uses: actions/setup-go@v7.1.0
       with:
         go-version-file: './go.mod'
 
     - name: Setup cosign
-      uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      uses: sigstore/cosign-installer@v4.1.4
 
     - name: Set environment variables
       run: |
@@ -116,13 +116,13 @@ jobs:
         cat "${GITHUB_ENV}"
 
     - name: Check release config
-      uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+      uses: goreleaser/goreleaser-action@v7.3.0
       with:
         version: ${{ env.GORELEASER_VERSION }}
         args: check --config build/package/.goreleaser.yaml
 
     - name: Create snapshot release
-      uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+      uses: goreleaser/goreleaser-action@v7.3.0
       with:
         version: ${{ env.GORELEASER_VERSION }}
         args: release --config build/package/.goreleaser.yaml --snapshot --skip=publish --clean
@@ -133,7 +133,7 @@ jobs:
         args: 'test --image ghcr.io/ffurrer2/semver:latest --config test/semver_container_test.yml'
 
     - name: Run Trivy vulnerability scanner (distroless)
-      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      uses: aquasecurity/trivy-action@v0.36.0
       env:
         TRIVY_SKIP_VERSION_CHECK: 'true'
         TRIVY_DISABLE_TELEMETRY: 'true'
@@ -152,14 +152,14 @@ jobs:
       if: ${{ !cancelled() }}
 
     - name: Upload Trivy scan results to GitHub Security tab (distroless)
-      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      uses: github/codeql-action/upload-sarif@v4.39.5
       with:
         sarif_file: 'trivy-results-distroless.sarif'
         category: trivy-results-distroless
       if: ${{ !cancelled() }}
 
     - name: Run Anchore image scanner (distroless)
-      uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+      uses: anchore/scan-action@v7.4.3
       id: anchore-distroless
       with:
         image: 'ghcr.io/ffurrer2/semver:latest'
@@ -173,7 +173,7 @@ jobs:
       if: ${{ !cancelled() }}
 
     - name: Upload Anchore scan results to GitHub Security tab (distroless)
-      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      uses: github/codeql-action/upload-sarif@v4.39.5
       with:
         sarif_file: ${{ steps.anchore-distroless.outputs.sarif }}
       if: ${{ !cancelled() }}
