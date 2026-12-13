@@ -10,7 +10,7 @@ workflows:
         - 'anchore/scan-action@v7.4.3'
         - 'aquasecurity/trivy-action@v0.36.0'
         - 'arduino/setup-task@v3.0.0'
-        - 'github/codeql-action@v4.39.5'
+        - 'github/codeql-action@v4.39.6'
         - 'goreleaser/goreleaser-action@v7.3.0'
         - 'sigstore/cosign-installer@v4.1.4'
     '.github/workflows/codeql.yml': []
@@ -24,7 +24,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
         - 'licensee/setup-licensed@v1.3.2'
-        - 'ruby/setup-ruby@v1.348.0'
+        - 'ruby/setup-ruby@v1.349.0'
     '.github/workflows/markdownlint.yml': []
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
@@ -96,9 +96,9 @@ dependencies:
         commit: 'sha1-273da39a24fb7db106a35526c8162815faffd31d'
         owner_id: 18243954
         repo_id: 236301928
-    'github/codeql-action@v4.39.5':
-        ref: 'v4.39.5'
-        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
+    'github/codeql-action@v4.39.6':
+        ref: 'v4.39.6'
+        commit: 'sha1-819595899d1cfe1cc8699600736abce75d59edb3'
         owner_id: 9919
         repo_id: 259445878
     'golangci/golangci-lint-action@v9.3.0':
@@ -116,9 +116,9 @@ dependencies:
         commit: 'sha1-0d52e575b3258417672be0dff2f115d7db8771d8'
         owner_id: 47460333
         repo_id: 927966380
-    'ruby/setup-ruby@v1.348.0':
-        ref: 'v1.348.0'
-        commit: 'sha1-7eaac3fe3108dfb746bef3a3c1a21344d57923c7'
+    'ruby/setup-ruby@v1.349.0':
+        ref: 'v1.349.0'
+        commit: 'sha1-d04e0ade5751d863a3a446549819cebffb0a6973'
         owner_id: 210414
         repo_id: 231208785
     'sigstore/cosign-installer@v4.1.4':
