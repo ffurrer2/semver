@@ -10,7 +10,7 @@ workflows:
         - 'anchore/scan-action@v7.4.3'
         - 'aquasecurity/trivy-action@v0.36.0'
         - 'arduino/setup-task@v3.0.0'
-        - 'github/codeql-action@v4.39.6'
+        - 'github/codeql-action@v4.39.7'
         - 'goreleaser/goreleaser-action@v7.3.0'
         - 'sigstore/cosign-installer@v4.1.4'
     '.github/workflows/codeql.yml': []
@@ -96,9 +96,9 @@ dependencies:
         commit: 'sha1-273da39a24fb7db106a35526c8162815faffd31d'
         owner_id: 18243954
         repo_id: 236301928
-    'github/codeql-action@v4.39.6':
-        ref: 'v4.39.6'
-        commit: 'sha1-819595899d1cfe1cc8699600736abce75d59edb3'
+    'github/codeql-action@v4.39.7':
+        ref: 'v4.39.7'
+        commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
     'golangci/golangci-lint-action@v10.0.0':
