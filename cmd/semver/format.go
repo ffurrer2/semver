@@ -49,7 +49,7 @@ type SemVer struct {
 		}
 
 		format := func(s string) {
-			semver, err := semver.Parse(s)
+			semver, err := semver.Parse(versionInput(s))
 			if err != nil {
 				cmd.PrintErrf("error: %v\n", err)
 				os.Exit(1)

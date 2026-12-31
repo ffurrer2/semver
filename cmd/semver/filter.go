@@ -28,7 +28,7 @@ var (
 		DisableFlagsInUseLine: true,
 		Run: func(cmd *cobra.Command, args []string) {
 			filter := func(s string) {
-				parsedSemVer, err := semver.Parse(s)
+				parsedSemVer, err := semver.Parse(versionInput(s))
 				if invalidFilter(err) || (validFilter(err) && predicate.Or(printReleasesFilter(), printPreReleasesFilter(), printBuildMetadataFilter())(parsedSemVer)) {
 					cmd.Printf("%s\n", s)
 				}

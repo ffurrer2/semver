@@ -25,13 +25,13 @@ The output will be:
 	Args:                  cobra.ExactArgs(compareCmdExactArgs),
 	DisableFlagsInUseLine: true,
 	Run: func(cmd *cobra.Command, args []string) {
-		semver1, err := semver.Parse(args[0])
+		semver1, err := semver.Parse(versionInput(args[0]))
 		if err != nil {
 			cmd.PrintErrf("error: %v\n", err)
 			os.Exit(1)
 		}
 
-		semver2, err := semver.Parse(args[1])
+		semver2, err := semver.Parse(versionInput(args[1]))
 		if err != nil {
 			cmd.PrintErrf("error: %v\n", err)
 			os.Exit(1)

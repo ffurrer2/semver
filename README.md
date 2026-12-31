@@ -63,7 +63,8 @@ Available Commands:
   version     Print version information
 
 Flags:
-  -h, --help   help for semver
+      --allow-leading-v   accept a single lowercase v before a semantic version
+  -h, --help              help for semver
 
 Use "semver [command] --help" for more information about a command.
 ```
@@ -125,3 +126,13 @@ git tree state: clean
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
+
+By default, `semver` requires strict semantic versions. Use `--allow-leading-v` to
+accept tags such as `v1.2.3` on the command line or from standard input. The
+`filter` command keeps the original spelling. Commands that format versions
+print the version without the prefix.
+
+```console
+$ semver compare --allow-leading-v v1.2.3 1.2.3
+0
+```

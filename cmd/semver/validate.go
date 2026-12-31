@@ -27,7 +27,7 @@ The exit code will be:
 	DisableFlagsInUseLine: true,
 	Run: func(cmd *cobra.Command, args []string) {
 		isValid := func(s string) {
-			if !semver.IsValid(s) {
+			if !semver.IsValid(versionInput(s)) {
 				os.Exit(1)
 			}
 		}

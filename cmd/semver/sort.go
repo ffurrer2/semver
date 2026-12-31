@@ -28,7 +28,7 @@ var (
 			sortFunc := func(args []string) {
 				semverSlice := make([]semver.SemVer, 0, len(args))
 				for _, s := range args {
-					semVer, err := semver.Parse(s)
+					semVer, err := semver.Parse(versionInput(s))
 					if err != nil {
 						cmd.PrintErrf("error: %v\n", err)
 						os.Exit(1)

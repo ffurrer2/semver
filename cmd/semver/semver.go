@@ -3,6 +3,7 @@ package main
 
 import (
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -32,6 +33,15 @@ Additional help topics:{{range .Commands}}{{if .IsAdditionalHelpTopicCommand}}
 Use "{{.CommandPath}} [command] --help" for more information about a command.{{end}}
 `
 
+var allowLeadingV bool
+
+func versionInput(s string) string {
+	if allowLeadingV {
+		return strings.TrimPrefix(s, "v")
+	}
+	return s
+}
+
 var rootCmd = &cobra.Command{
 	Use:  "semver",
 	Long: "The semantic version utility",
@@ -39,6 +49,7 @@ var rootCmd = &cobra.Command{
 
 func init() {
 	rootCmd.SetUsageTemplate(usageTemplate)
+	rootCmd.PersistentFlags().BoolVar(&allowLeadingV, "allow-leading-v", false, "accept a single lowercase v before a semantic version")
 	rootCmd.Flags().FlagUsages()
 	rootCmd.SetIn(os.Stdin)
 	rootCmd.SetOut(os.Stdout)
