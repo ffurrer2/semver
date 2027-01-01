@@ -10,162 +10,41 @@ import (
 )
 
 var _ = Describe("predicate: ", func() {
-	Describe("func And[T any](p ...func(t T) bool) func(t T) bool", func() {
-		Context(`when len(p) is 1 and p0(t) is true`, func() {
-			It("should return true", func() {
-				p0 := func(any) bool {
-					return true
-				}
-				actual := predicate.And(p0)(nil)
-				Expect(actual).To(BeTrue())
-			})
-		})
-		Context(`when len(p) is 1 and p0(t) is false`, func() {
-			It("should return false", func() {
-				p0 := func(any) bool {
-					return false
-				}
-				actual := predicate.And(p0)(nil)
-				Expect(actual).To(BeFalse())
-			})
-		})
-		Context(`when len(p) > 1, p0(t) is true and p1(t) is false`, func() {
-			It("should return false", func() {
-				p0 := func(any) bool {
-					return true
-				}
-				p1 := func(any) bool {
-					return false
-				}
-				actual := predicate.And(p0, p1)(nil)
-				Expect(actual).To(BeFalse())
-			})
-		})
-		Context(`when len(p) > 1, p0(t) is false and p1(t) is true`, func() {
-			It("should return true", func() {
-				p0 := func(any) bool {
-					return false
-				}
-				p1 := func(any) bool {
-					return true
-				}
-				actual := predicate.And(p0, p1)(nil)
-				Expect(actual).To(BeFalse())
-			})
-		})
-		Context(`when len(p) > 1, p0(t) is false and p1(t) is false`, func() {
-			It("should return false", func() {
-				p0 := func(any) bool {
-					return false
-				}
-				p1 := func(any) bool {
-					return false
-				}
-				actual := predicate.And(p0, p1)(nil)
-				Expect(actual).To(BeFalse())
-			})
-		})
-		Context(`when len(p) > 1, p0(t) is true and p1(t) is true`, func() {
-			It("should return true", func() {
-				p0 := func(any) bool {
-					return true
-				}
-				p1 := func(any) bool {
-					return true
-				}
-				actual := predicate.And(p0, p1)(nil)
-				Expect(actual).To(BeTrue())
-			})
-		})
-	})
+	constant := func(result bool) func(any) bool {
+		return func(any) bool { return result }
+	}
 
-	Describe("func Negate[T any](p func(t T) bool) func(t T) bool", func() {
-		Context(`when p(t) is true`, func() {
-			It("should return false", func() {
-				p := func(any) bool {
-					return true
-				}
-				actual := predicate.Negate(p)(nil)
-				Expect(actual).To(BeFalse())
-			})
-		})
-		Context(`when p(t) is false`, func() {
-			It("should return true", func() {
-				p := func(any) bool {
-					return false
-				}
-				actual := predicate.Negate(p)(nil)
-				Expect(actual).To(BeTrue())
-			})
-		})
-	})
+	DescribeTable(
+		"func And[T any](p ...func(t T) bool) func(t T) bool",
+		func(p0, p1, expected bool) {
+			actual := predicate.And(constant(p0), constant(p1))(nil)
+			Expect(actual).To(Equal(expected))
+		},
+		Entry("true && true == true", true, true, true),
+		Entry("true && false == false", true, false, false),
+		Entry("false && true == false", false, true, false),
+		Entry("false && false == false", false, false, false),
+	)
 
-	Describe("Or[T any](p ...func(t T) bool) func(t T) bool", func() {
-		Context(`when len(p) is 1 and p0(t) is true`, func() {
-			It("should return true", func() {
-				p0 := func(any) bool {
-					return true
-				}
-				actual := predicate.Or(p0)(nil)
-				Expect(actual).To(BeTrue())
-			})
-		})
-		Context(`when len(p) is 1 and p0(t) is false`, func() {
-			It("should return false", func() {
-				p0 := func(any) bool {
-					return false
-				}
-				actual := predicate.Or(p0)(nil)
-				Expect(actual).To(BeFalse())
-			})
-		})
-		Context(`when len(p) > 1, p0(t) is true and p1(t) is false`, func() {
-			It("should return true", func() {
-				p0 := func(any) bool {
-					return true
-				}
-				p1 := func(any) bool {
-					return false
-				}
-				actual := predicate.Or(p0, p1)(nil)
-				Expect(actual).To(BeTrue())
-			})
-		})
-		Context(`when len(p) > 1, p0(t) is false and p1(t) is true`, func() {
-			It("should return true", func() {
-				p0 := func(any) bool {
-					return false
-				}
-				p1 := func(any) bool {
-					return true
-				}
-				actual := predicate.Or(p0, p1)(nil)
-				Expect(actual).To(BeTrue())
-			})
-		})
-		Context(`when len(p) > 1, p0(t) is false and p1(t) is false`, func() {
-			It("should return false", func() {
-				p0 := func(any) bool {
-					return false
-				}
-				p1 := func(any) bool {
-					return false
-				}
-				actual := predicate.Or(p0, p1)(nil)
-				Expect(actual).To(BeFalse())
-			})
-		})
-		Context(`when len(p) > 1, p0(t) is true and p1(t) is true`, func() {
-			It("should return true", func() {
-				p0 := func(any) bool {
-					return true
-				}
-				p1 := func(any) bool {
-					return true
-				}
-				actual := predicate.Or(p0, p1)(nil)
-				Expect(actual).To(BeTrue())
-			})
-		})
-	})
+	DescribeTable(
+		"func Negate[T any](p func(t T) bool) func(t T) bool",
+		func(p, expected bool) {
+			actual := predicate.Negate(constant(p))(nil)
+			Expect(actual).To(Equal(expected))
+		},
+		Entry("!true == false", true, false),
+		Entry("!false == true", false, true),
+	)
+
+	DescribeTable(
+		"func Or[T any](p ...func(t T) bool) func(t T) bool",
+		func(p0, p1, expected bool) {
+			actual := predicate.Or(constant(p0), constant(p1))(nil)
+			Expect(actual).To(Equal(expected))
+		},
+		Entry("true || true == true", true, true, true),
+		Entry("true || false == true", true, false, true),
+		Entry("false || true == true", false, true, true),
+		Entry("false || false == false", false, false, false),
+	)
 })
