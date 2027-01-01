@@ -4,7 +4,6 @@ package number
 
 import (
 	"fmt"
-	"math/bits"
 	"regexp"
 	"strconv"
 )
@@ -21,7 +20,7 @@ func init() {
 }
 
 func ParseUint(s string) (uint, error) {
-	u, err := strconv.ParseUint(s, base, bits.UintSize)
+	u, err := strconv.ParseUint(s, base, strconv.IntSize)
 	if err != nil {
 		return 0, fmt.Errorf("failed to parse uint: %w", err)
 	}
