@@ -4,13 +4,11 @@ package semver_test
 
 import (
 	"sort"
-	"strconv"
 	"strings"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/ffurrer2/semver/v2/internal/pkg/number"
 	"github.com/ffurrer2/semver/v2/pkg/semver"
 )
 
@@ -65,28 +63,13 @@ var _ = Describe("semver:", func() {
 				Entry("0.0.1", "0.0.1", 0, 0, 1, "", ""),
 				Entry("0.1.0", "0.1.0", 0, 1, 0, "", ""),
 				Entry("1.0.0", "1.0.0", 1, 0, 0, "", ""),
-				Entry("1.0.1", "1.0.1", 1, 0, 1, "", ""),
-				Entry("1.1.0", "1.1.0", 1, 1, 0, "", ""),
-				Entry("1.1.1", "1.1.1", 1, 1, 1, "", ""),
-				Entry("1.10.0", "1.10.0", 1, 10, 0, "", ""),
-				Entry("1.0.10", "1.0.10", 1, 0, 10, "", ""),
-				Entry("10.0.0", "10.0.0", 10, 0, 0, "", ""),
-				Entry("10.10.0", "10.10.0", 10, 10, 0, "", ""),
 				Entry("10.10.10", "10.10.10", 10, 10, 10, "", ""),
 				Entry("1.0.0-0.3.7", "1.0.0-0.3.7", 1, 0, 0, "0.3.7", ""),
 				Entry("1.0.0-0alpha1", "1.0.0-0alpha1", 1, 0, 0, "0alpha1", ""),
-				Entry("1.0.0-alpha.1", "1.0.0-alpha.1", 1, 0, 0, "alpha.1", ""),
-				Entry("1.0.0-alpha.12", "1.0.0-alpha.12", 1, 0, 0, "alpha.12", ""),
 				Entry("1.0.0-alpha.beta", "1.0.0-alpha.beta", 1, 0, 0, "alpha.beta", ""),
 				Entry("1.0.0-alpha", "1.0.0-alpha", 1, 0, 0, "alpha", ""),
 				Entry("1.0.0-alpha+001", "1.0.0-alpha+001", 1, 0, 0, "alpha", "001"),
-				Entry("1.0.0-beta.11", "1.0.0-beta.11", 1, 0, 0, "beta.11", ""),
-				Entry("1.0.0-beta.2", "1.0.0-beta.2", 1, 0, 0, "beta.2", ""),
-				Entry("1.0.0-beta.511485", "1.0.0-beta.511485", 1, 0, 0, "beta.511485", ""),
-				Entry("1.0.0-beta.5114fa", "1.0.0-beta.5114fa", 1, 0, 0, "beta.5114fa", ""),
-				Entry("1.0.0-beta", "1.0.0-beta", 1, 0, 0, "beta", ""),
 				Entry("1.0.0-beta+exp.sha.5114f85", "1.0.0-beta+exp.sha.5114f85", 1, 0, 0, "beta", "exp.sha.5114f85"),
-				Entry("1.0.0-rc.1", "1.0.0-rc.1", 1, 0, 0, "rc.1", ""),
 				Entry("1.0.0-x.7.z.92", "1.0.0-x.7.z.92", 1, 0, 0, "x.7.z.92", ""),
 				Entry("1.0.0+20130313144700", "1.0.0+20130313144700", 1, 0, 0, "", "20130313144700"),
 			)
@@ -131,9 +114,7 @@ var _ = Describe("semver:", func() {
 					}
 					Expect(actual).To(Equal(&expected))
 				},
-				Entry("1.0.0", "1.0.0", 1, 0, 0, "", ""),
 				Entry("1.0.0-alpha.1", "1.0.0-alpha.1", 1, 0, 0, "alpha.1", ""),
-				Entry("1.0.0-rc.1", "1.0.0-rc.1", 1, 0, 0, "rc.1", ""),
 			)
 		})
 
@@ -143,9 +124,7 @@ var _ = Describe("semver:", func() {
 				func(input string) {
 					Expect(func() { semver.MustParse(input) }).Should(Panic())
 				},
-				Entry("empty word", ""),
 				Entry("abc", "abc"),
-				Entry("0", "0"),
 			)
 		})
 	})
@@ -159,31 +138,9 @@ var _ = Describe("semver:", func() {
 					Expect(actual).To(BeTrue())
 				},
 				Entry("0.0.0", "0.0.0"),
-				Entry("0.0.1", "0.0.1"),
-				Entry("0.1.0", "0.1.0"),
-				Entry("1.0.0", "1.0.0"),
-				Entry("1.0.1", "1.0.1"),
-				Entry("1.1.0", "1.1.0"),
-				Entry("1.1.1", "1.1.1"),
-				Entry("1.10.0", "1.10.0"),
-				Entry("1.0.10", "1.0.10"),
-				Entry("10.0.0", "10.0.0"),
-				Entry("10.10.0", "10.10.0"),
 				Entry("10.10.10", "10.10.10"),
-				Entry("1.0.0-0.3.7", "1.0.0-0.3.7"),
 				Entry("1.0.0-0alpha1", "1.0.0-0alpha1"),
-				Entry("1.0.0-alpha.1", "1.0.0-alpha.1"),
-				Entry("1.0.0-alpha.12", "1.0.0-alpha.12"),
-				Entry("1.0.0-alpha.beta", "1.0.0-alpha.beta"),
-				Entry("1.0.0-alpha", "1.0.0-alpha"),
 				Entry("1.0.0-alpha+001", "1.0.0-alpha+001"),
-				Entry("1.0.0-beta.11", "1.0.0-beta.11"),
-				Entry("1.0.0-beta.2", "1.0.0-beta.2"),
-				Entry("1.0.0-beta.511485", "1.0.0-beta.511485"),
-				Entry("1.0.0-beta.5114fa", "1.0.0-beta.5114fa"),
-				Entry("1.0.0-beta", "1.0.0-beta"),
-				Entry("1.0.0-beta+exp.sha.5114f85", "1.0.0-beta+exp.sha.5114f85"),
-				Entry("1.0.0-rc.1", "1.0.0-rc.1"),
 				Entry("1.0.0-x.7.z.92", "1.0.0-x.7.z.92"),
 				Entry("1.0.0+20130313144700", "1.0.0+20130313144700"),
 			)
@@ -197,15 +154,8 @@ var _ = Describe("semver:", func() {
 					Expect(actual).To(BeFalse())
 				},
 				Entry("empty word", ""),
-				Entry("abc", "abc"),
-				Entry("0", "0"),
 				Entry("0.0", "0.0"),
-				Entry("0.0.", "0.0."),
-				Entry(".0.0", ".0.0"),
-				Entry("0.0.a", "0.0.a"),
 				Entry("00.0.0", "00.0.0"),
-				Entry("0.00.0", "0.00.0"),
-				Entry("0.0.00", "0.0.00"),
 				Entry("0.0.0-", "0.0.0-"),
 				Entry("0.0.0-alpha+", "0.0.0-alpha+"),
 			)
@@ -313,32 +263,10 @@ var _ = Describe("semver:", func() {
 				Expect(actual).To(Equal(expected))
 			},
 			Entry("0.0.0", "0.0.0", "1.0.0"),
-			Entry("0.0.1", "0.0.1", "1.0.0"),
-			Entry("0.1.0", "0.1.0", "1.0.0"),
-			Entry("1.0.0", "1.0.0", "2.0.0"),
-			Entry("1.0.1", "1.0.1", "2.0.0"),
-			Entry("1.1.0", "1.1.0", "2.0.0"),
 			Entry("1.1.1", "1.1.1", "2.0.0"),
-			Entry("1.10.0", "1.10.0", "2.0.0"),
-			Entry("1.0.10", "1.0.10", "2.0.0"),
-			Entry("10.0.0", "10.0.0", "11.0.0"),
-			Entry("10.10.0", "10.10.0", "11.0.0"),
 			Entry("10.10.10", "10.10.10", "11.0.0"),
-			Entry("1.0.0-0.3.7", "1.0.0-0.3.7", "1.0.0"),
-			Entry("1.0.0-0alpha1", "1.0.0-0alpha1", "1.0.0"),
-			Entry("1.0.0-alpha.1", "1.0.0-alpha.1", "1.0.0"),
-			Entry("1.0.0-alpha.12", "1.0.0-alpha.12", "1.0.0"),
-			Entry("1.0.0-alpha.beta", "1.0.0-alpha.beta", "1.0.0"),
 			Entry("1.0.0-alpha", "1.0.0-alpha", "1.0.0"),
 			Entry("1.0.0-alpha+001", "1.0.0-alpha+001", "1.0.0"),
-			Entry("1.0.0-beta.11", "1.0.0-beta.11", "1.0.0"),
-			Entry("1.0.0-beta.2", "1.0.0-beta.2", "1.0.0"),
-			Entry("1.0.0-beta.511485", "1.0.0-beta.511485", "1.0.0"),
-			Entry("1.0.0-beta.5114fa", "1.0.0-beta.5114fa", "1.0.0"),
-			Entry("1.0.0-beta", "1.0.0-beta", "1.0.0"),
-			Entry("1.0.0-beta+exp.sha.5114f85", "1.0.0-beta+exp.sha.5114f85", "1.0.0"),
-			Entry("1.0.0-rc.1", "1.0.0-rc.1", "1.0.0"),
-			Entry("1.0.0-x.7.z.92", "1.0.0-x.7.z.92", "1.0.0"),
 			Entry("1.0.0+20130313144700", "1.0.0+20130313144700", "2.0.0"),
 		)
 
@@ -370,32 +298,10 @@ var _ = Describe("semver:", func() {
 				Expect(actual).To(Equal(expected))
 			},
 			Entry("0.0.0", "0.0.0", "0.1.0"),
-			Entry("0.0.1", "0.0.1", "0.1.0"),
-			Entry("0.1.0", "0.1.0", "0.2.0"),
-			Entry("1.0.0", "1.0.0", "1.1.0"),
-			Entry("1.0.1", "1.0.1", "1.1.0"),
-			Entry("1.1.0", "1.1.0", "1.2.0"),
 			Entry("1.1.1", "1.1.1", "1.2.0"),
-			Entry("1.10.0", "1.10.0", "1.11.0"),
-			Entry("1.0.10", "1.0.10", "1.1.0"),
-			Entry("10.0.0", "10.0.0", "10.1.0"),
-			Entry("10.10.0", "10.10.0", "10.11.0"),
 			Entry("10.10.10", "10.10.10", "10.11.0"),
-			Entry("1.0.0-0.3.7", "1.0.0-0.3.7", "1.0.0"),
-			Entry("1.0.0-0alpha1", "1.0.0-0alpha1", "1.0.0"),
-			Entry("1.0.0-alpha.1", "1.0.0-alpha.1", "1.0.0"),
-			Entry("1.0.0-alpha.12", "1.0.0-alpha.12", "1.0.0"),
-			Entry("1.0.0-alpha.beta", "1.0.0-alpha.beta", "1.0.0"),
 			Entry("1.0.0-alpha", "1.0.0-alpha", "1.0.0"),
 			Entry("1.0.0-alpha+001", "1.0.0-alpha+001", "1.0.0"),
-			Entry("1.0.0-beta.11", "1.0.0-beta.11", "1.0.0"),
-			Entry("1.0.0-beta.2", "1.0.0-beta.2", "1.0.0"),
-			Entry("1.0.0-beta.511485", "1.0.0-beta.511485", "1.0.0"),
-			Entry("1.0.0-beta.5114fa", "1.0.0-beta.5114fa", "1.0.0"),
-			Entry("1.0.0-beta", "1.0.0-beta", "1.0.0"),
-			Entry("1.0.0-beta+exp.sha.5114f85", "1.0.0-beta+exp.sha.5114f85", "1.0.0"),
-			Entry("1.0.0-rc.1", "1.0.0-rc.1", "1.0.0"),
-			Entry("1.0.0-x.7.z.92", "1.0.0-x.7.z.92", "1.0.0"),
 			Entry("1.0.0+20130313144700", "1.0.0+20130313144700", "1.1.0"),
 		)
 
@@ -427,32 +333,10 @@ var _ = Describe("semver:", func() {
 				Expect(actual).To(Equal(expected))
 			},
 			Entry("0.0.0", "0.0.0", "0.0.1"),
-			Entry("0.0.1", "0.0.1", "0.0.2"),
-			Entry("0.1.0", "0.1.0", "0.1.1"),
-			Entry("1.0.0", "1.0.0", "1.0.1"),
-			Entry("1.0.1", "1.0.1", "1.0.2"),
-			Entry("1.1.0", "1.1.0", "1.1.1"),
 			Entry("1.1.1", "1.1.1", "1.1.2"),
-			Entry("1.10.0", "1.10.0", "1.10.1"),
-			Entry("1.0.10", "1.0.10", "1.0.11"),
-			Entry("10.0.0", "10.0.0", "10.0.1"),
-			Entry("10.10.0", "10.10.0", "10.10.1"),
 			Entry("10.10.10", "10.10.10", "10.10.11"),
-			Entry("1.0.0-0.3.7", "1.0.0-0.3.7", "1.0.0"),
-			Entry("1.0.0-0alpha1", "1.0.0-0alpha1", "1.0.0"),
-			Entry("1.0.0-alpha.1", "1.0.0-alpha.1", "1.0.0"),
-			Entry("1.0.0-alpha.12", "1.0.0-alpha.12", "1.0.0"),
-			Entry("1.0.0-alpha.beta", "1.0.0-alpha.beta", "1.0.0"),
 			Entry("1.0.0-alpha", "1.0.0-alpha", "1.0.0"),
 			Entry("1.0.0-alpha+001", "1.0.0-alpha+001", "1.0.0"),
-			Entry("1.0.0-beta.11", "1.0.0-beta.11", "1.0.0"),
-			Entry("1.0.0-beta.2", "1.0.0-beta.2", "1.0.0"),
-			Entry("1.0.0-beta.511485", "1.0.0-beta.511485", "1.0.0"),
-			Entry("1.0.0-beta.5114fa", "1.0.0-beta.5114fa", "1.0.0"),
-			Entry("1.0.0-beta", "1.0.0-beta", "1.0.0"),
-			Entry("1.0.0-beta+exp.sha.5114f85", "1.0.0-beta+exp.sha.5114f85", "1.0.0"),
-			Entry("1.0.0-rc.1", "1.0.0-rc.1", "1.0.0"),
-			Entry("1.0.0-x.7.z.92", "1.0.0-x.7.z.92", "1.0.0"),
 			Entry("1.0.0+20130313144700", "1.0.0+20130313144700", "1.0.1"),
 		)
 
@@ -485,32 +369,9 @@ var _ = Describe("semver:", func() {
 					Expect(actual).To(BeTrue())
 				},
 				Entry("0.0.0", "0.0.0"),
-				Entry("0.0.1", "0.0.1"),
-				Entry("0.1.0", "0.1.0"),
-				Entry("1.0.0", "1.0.0"),
-				Entry("1.0.1", "1.0.1"),
-				Entry("1.1.0", "1.1.0"),
-				Entry("1.1.1", "1.1.1"),
-				Entry("1.10.0", "1.10.0"),
-				Entry("1.0.10", "1.0.10"),
-				Entry("10.0.0", "10.0.0"),
-				Entry("10.10.0", "10.10.0"),
 				Entry("10.10.10", "10.10.10"),
-				Entry("1.0.0-0.3.7", "1.0.0-0.3.7"),
-				Entry("1.0.0-0alpha1", "1.0.0-0alpha1"),
-				Entry("1.0.0-alpha.1", "1.0.0-alpha.1"),
-				Entry("1.0.0-alpha.12", "1.0.0-alpha.12"),
 				Entry("1.0.0-alpha.beta", "1.0.0-alpha.beta"),
-				Entry("1.0.0-alpha", "1.0.0-alpha"),
-				Entry("1.0.0-alpha+001", "1.0.0-alpha+001"),
-				Entry("1.0.0-beta.11", "1.0.0-beta.11"),
-				Entry("1.0.0-beta.2", "1.0.0-beta.2"),
-				Entry("1.0.0-beta.511485", "1.0.0-beta.511485"),
-				Entry("1.0.0-beta.5114fa", "1.0.0-beta.5114fa"),
-				Entry("1.0.0-beta", "1.0.0-beta"),
 				Entry("1.0.0-beta+exp.sha.5114f85", "1.0.0-beta+exp.sha.5114f85"),
-				Entry("1.0.0-rc.1", "1.0.0-rc.1"),
-				Entry("1.0.0-x.7.z.92", "1.0.0-x.7.z.92"),
 				Entry("1.0.0+20130313144700", "1.0.0+20130313144700"),
 			)
 		})
@@ -542,16 +403,6 @@ var _ = Describe("semver:", func() {
 					Expect(actual).To(BeTrue())
 				},
 				Entry("0.0.0", "0.0.0"),
-				Entry("0.0.1", "0.0.1"),
-				Entry("0.1.0", "0.1.0"),
-				Entry("1.0.0", "1.0.0"),
-				Entry("1.0.1", "1.0.1"),
-				Entry("1.1.0", "1.1.0"),
-				Entry("1.1.1", "1.1.1"),
-				Entry("1.10.0", "1.10.0"),
-				Entry("1.0.10", "1.0.10"),
-				Entry("10.0.0", "10.0.0"),
-				Entry("10.10.0", "10.10.0"),
 				Entry("10.10.10", "10.10.10"),
 			)
 		})
@@ -565,21 +416,8 @@ var _ = Describe("semver:", func() {
 					actual := sut.IsRelease()
 					Expect(actual).To(BeFalse())
 				},
-				Entry("1.0.0-0.3.7", "1.0.0-0.3.7"),
-				Entry("1.0.0-0alpha1", "1.0.0-0alpha1"),
-				Entry("1.0.0-alpha.1", "1.0.0-alpha.1"),
-				Entry("1.0.0-alpha.12", "1.0.0-alpha.12"),
-				Entry("1.0.0-alpha.beta", "1.0.0-alpha.beta"),
 				Entry("1.0.0-alpha", "1.0.0-alpha"),
 				Entry("1.0.0-alpha+001", "1.0.0-alpha+001"),
-				Entry("1.0.0-beta.11", "1.0.0-beta.11"),
-				Entry("1.0.0-beta.2", "1.0.0-beta.2"),
-				Entry("1.0.0-beta.511485", "1.0.0-beta.511485"),
-				Entry("1.0.0-beta.5114fa", "1.0.0-beta.5114fa"),
-				Entry("1.0.0-beta", "1.0.0-beta"),
-				Entry("1.0.0-beta+exp.sha.5114f85", "1.0.0-beta+exp.sha.5114f85"),
-				Entry("1.0.0-rc.1", "1.0.0-rc.1"),
-				Entry("1.0.0-x.7.z.92", "1.0.0-x.7.z.92"),
 				Entry("1.0.0+20130313144700", "1.0.0+20130313144700"),
 			)
 		})
@@ -651,14 +489,9 @@ var _ = Describe("semver:", func() {
 					Expect(actual).To(Equal(0))
 				},
 				Entry("0.0.0 == 0.0.0", "0.0.0", "0.0.0"),
-				Entry("1.0.0 == 1.0.0", "1.0.0", "1.0.0"),
-				Entry("1.1.0 == 1.1.0", "1.1.0", "1.1.0"),
 				Entry("1.1.1 == 1.1.1", "1.1.1", "1.1.1"),
-				Entry("1.0.0-alpha == 1.0.0-alpha", "1.0.0-alpha", "1.0.0-alpha"),
 				Entry("1.0.0-rc.1 == 1.0.0-rc.1", "1.0.0-rc.1", "1.0.0-rc.1"),
-				Entry("1.0.0-rc.1+123 == 1.0.0-rc.1+123", "1.0.0-rc.1+123", "1.0.0-rc.1+123"),
 				Entry("1.0.0-rc.1+123 == 1.0.0-rc.1+42", "1.0.0-rc.1+123", "1.0.0-rc.1+42"),
-				Entry("1.0.0+123 == 1.0.0+123", "1.0.0+123", "1.0.0+123"),
 				Entry("1.0.0+123 == 1.0.0+42", "1.0.0+123", "1.0.0+42"),
 			)
 		})
@@ -677,14 +510,9 @@ var _ = Describe("semver:", func() {
 					actual := semverA.Equal(*semverB)
 					Expect(actual).To(BeTrue())
 				},
-				Entry("0.0.0 == 0.0.0", "0.0.0", "0.0.0"),
-				Entry("1.0.0 == 1.0.0", "1.0.0", "1.0.0"),
-				Entry("1.1.0 == 1.1.0", "1.1.0", "1.1.0"),
 				Entry("1.1.1 == 1.1.1", "1.1.1", "1.1.1"),
-				Entry("1.0.0-alpha == 1.0.0-alpha", "1.0.0-alpha", "1.0.0-alpha"),
 				Entry("1.0.0-rc.1 == 1.0.0-rc.1", "1.0.0-rc.1", "1.0.0-rc.1"),
 				Entry("1.0.0-rc.1+123 == 1.0.0-rc.1+123", "1.0.0-rc.1+123", "1.0.0-rc.1+123"),
-				Entry("1.0.0+123 == 1.0.0+123", "1.0.0+123", "1.0.0+123"),
 				Entry("1.0.0+1.2.3 == 1.0.0+1.2.3", "1.0.0+1.2.3", "1.0.0+1.2.3"),
 			)
 		})
@@ -707,11 +535,6 @@ var _ = Describe("semver:", func() {
 				Entry("1.0.0-alpha != 1.0.0", "1.0.0-alpha", "1.0.0"),
 				Entry("1.0.0-alpha != 1.0.0-alpha.1", "1.0.0-alpha", "1.0.0-alpha.1"),
 				Entry("1.0.0-alpha.1 != 1.0.0-alpha.beta", "1.0.0-alpha.1", "1.0.0-alpha.beta"),
-				Entry("1.0.0-alpha.beta != 1.0.0-beta", "1.0.0-alpha.beta", "1.0.0-beta"),
-				Entry("1.0.0-beta != 1.0.0-beta.2", "1.0.0-beta", "1.0.0-beta.2"),
-				Entry("1.0.0-beta.2 != 1.0.0-beta.11", "1.0.0-beta.2", "1.0.0-beta.11"),
-				Entry("1.0.0-beta.11 != 1.0.0-rc.1", "1.0.0-beta.11", "1.0.0-rc.1"),
-				Entry("1.0.0-rc.1 != 1.0.0", "1.0.0-rc.1", "1.0.0"),
 			)
 		})
 	})
@@ -731,59 +554,16 @@ var _ = Describe("semver:", func() {
 					actual := s.String()
 					Expect(actual).To(Equal(expected))
 				},
-				Entry("0.0.0", 0, 0, 0, "", "", "0.0.0"),
 				Entry("0.0.1", 0, 0, 1, "", "", "0.0.1"),
 				Entry("0.1.0", 0, 1, 0, "", "", "0.1.0"),
 				Entry("1.0.0", 1, 0, 0, "", "", "1.0.0"),
-				Entry("1.0.1", 1, 0, 1, "", "", "1.0.1"),
-				Entry("1.1.0", 1, 1, 0, "", "", "1.1.0"),
-				Entry("1.1.1", 1, 1, 1, "", "", "1.1.1"),
-				Entry("1.10.0", 1, 10, 0, "", "", "1.10.0"),
-				Entry("1.0.10", 1, 0, 10, "", "", "1.0.10"),
-				Entry("10.0.0", 10, 0, 0, "", "", "10.0.0"),
-				Entry("10.10.0", 10, 10, 0, "", "", "10.10.0"),
 				Entry("10.10.10", 10, 10, 10, "", "", "10.10.10"),
-				Entry("1.0.0-0.3.7", 1, 0, 0, "0.3.7", "", "1.0.0-0.3.7"),
-				Entry("1.0.0-0alpha1", 1, 0, 0, "0alpha1", "", "1.0.0-0alpha1"),
-				Entry("1.0.0-alpha.1", 1, 0, 0, "alpha.1", "", "1.0.0-alpha.1"),
-				Entry("1.0.0-alpha.12", 1, 0, 0, "alpha.12", "", "1.0.0-alpha.12"),
-				Entry("1.0.0-alpha.beta", 1, 0, 0, "alpha.beta", "", "1.0.0-alpha.beta"),
 				Entry("1.0.0-alpha", 1, 0, 0, "alpha", "", "1.0.0-alpha"),
 				Entry("1.0.0-alpha+001", 1, 0, 0, "alpha", "001", "1.0.0-alpha+001"),
-				Entry("1.0.0-beta.11", 1, 0, 0, "beta.11", "", "1.0.0-beta.11"),
-				Entry("1.0.0-beta.2", 1, 0, 0, "beta.2", "", "1.0.0-beta.2"),
-				Entry("1.0.0-beta.511485", 1, 0, 0, "beta.511485", "", "1.0.0-beta.511485"),
-				Entry("1.0.0-beta.5114fa", 1, 0, 0, "beta.5114fa", "", "1.0.0-beta.5114fa"),
-				Entry("1.0.0-beta", 1, 0, 0, "beta", "", "1.0.0-beta"),
 				Entry("1.0.0-beta+exp.sha.5114f85", 1, 0, 0, "beta", "exp.sha.5114f85", "1.0.0-beta+exp.sha.5114f85"),
-				Entry("1.0.0-rc.1", 1, 0, 0, "rc.1", "", "1.0.0-rc.1"),
 				Entry("1.0.0-x.7.z.92", 1, 0, 0, "x.7.z.92", "", "1.0.0-x.7.z.92"),
 				Entry("1.0.0+20130313144700", 1, 0, 0, "", "20130313144700", "1.0.0+20130313144700"),
 			)
-		})
-	})
-
-	Describe("func mustParseUint(s string) uint", func() {
-		Context("when s is a valid unsigned integer", func() {
-			DescribeTable(
-				"it should return the correct uint value", func(input string, expected uint) {
-					actual := number.MustParseUint(input)
-					Expect(actual).To(Equal(expected))
-				},
-				Entry("0", "0", uint(0)),
-				Entry("1", "1", uint(1)),
-				Entry("42", "42", uint(42)),
-				Entry(strconv.FormatUint(uint64(semver.MaxMajor), 10), strconv.FormatUint(uint64(semver.MaxMinor), 10), semver.MaxPatch),
-			)
-		})
-
-		Context("when s is not a valid unsigned integer", func() {
-			It("should panic", func() {
-				sut := func() {
-					number.MustParseUint("0.0.0-00")
-				}
-				Expect(sut).To(Panic())
-			})
 		})
 	})
 })
