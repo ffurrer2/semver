@@ -81,9 +81,19 @@ Available Commands:
   version     Print version information
 
 Flags:
-  -h, --help   help for semver
+      --allow-leading-v[=true|false]   accept a single lowercase v before a semantic version
+  -h, --help[=true|false]              help for semver
 
 Use "semver [command] --help" for more information about a command.
+```
+
+By default, `semver` requires strict semantic versions. Use `--allow-leading-v` to
+accept a single lowercase `v` prefix in arguments or on standard input.
+`filter` preserves the original input, while `sort` prints versions without the prefix.
+
+```console
+$ semver compare --allow-leading-v v1.2.3 1.2.3
+0
 ```
 
 ### compare
