@@ -14,9 +14,7 @@ on:
     - '.github/workflows/*.yml'
 
 permissions:
-  actions: read
   contents: read
-  security-events: write
 
 jobs:
   actionlint:
