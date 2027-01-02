@@ -17,6 +17,9 @@ on:
     - '.github/linters/.markdown-lint.yml'
     - '.github/workflows/markdownlint.yml'
 
+permissions:
+  contents: read
+
 jobs:
   markdownlint:
     name: markdownlint

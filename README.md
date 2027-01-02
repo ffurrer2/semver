@@ -25,19 +25,37 @@ scoop bucket add ffurrer2 https://github.com/ffurrer2/scoop-bucket
 scoop install semver
 ```
 
+### Verify signatures
+
+First, verify the checksum file’s signature with [Cosign](https://docs.sigstore.dev/quickstart/quickstart-cosign/):
+
+```shell
+$ VERSION=2.14.0
+$ cosign verify-blob \
+  --certificate-identity "https://github.com/ffurrer2/semver/.github/workflows/release.yml@refs/tags/v${VERSION}" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+  --bundle semver_checksums.txt.sigstore.json semver_checksums.txt
+Verified OK
+```
+
+Only after that succeeds, verify the downloaded artefacts with GNU `sha256sum`:
+
+```shell
+$ sha256sum --check --ignore-missing semver_checksums.txt
+semver_2.14.0_darwin_arm64.tar.gz: OK
+```
+
+### Verify attestation
+
+```shell
+$ gh attestation verify semver_2.14.0_darwin_arm64.tar.gz --repo ffurrer2/semver
+✓ Verification succeeded!
+```
+
 ### Build from source
 
 ```shell
 go install github.com/ffurrer2/semver/v2/cmd/semver@latest
-```
-
-### Verify signatures
-
-```shell
-cosign verify-blob \
-  --certificate-identity 'https://github.com/ffurrer2/semver/.github/workflows/release.yml@refs/tags/v1.2.3' \
-  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
-  --bundle checksums.txt.sigstore.json checksums.txt
 ```
 
 ## Usage
@@ -63,10 +81,19 @@ Available Commands:
   version     Print version information
 
 Flags:
-      --allow-leading-v   accept a single lowercase v before a semantic version
-  -h, --help              help for semver
+      --allow-leading-v[=true|false]   accept a single lowercase v before a semantic version
+  -h, --help[=true|false]              help for semver
 
 Use "semver [command] --help" for more information about a command.
+```
+
+By default, `semver` requires strict semantic versions. Use `--allow-leading-v` to
+accept a single lowercase `v` prefix in arguments or on standard input.
+`filter` preserves the original input, while `sort` prints versions without the prefix.
+
+```console
+$ semver compare --allow-leading-v v1.2.3 1.2.3
+0
 ```
 
 ### compare
@@ -123,16 +150,6 @@ git commit:     10c573e1ec0a6aa302c6ace2d995793139ebc1e6
 git tree state: clean
 ```
 
-## License
+## Licence
 
-This project is licensed under the [MIT License](LICENSE).
-
-By default, `semver` requires strict semantic versions. Use `--allow-leading-v` to
-accept tags such as `v1.2.3` on the command line or from standard input. The
-`filter` command keeps the original spelling. Commands that format versions
-print the version without the prefix.
-
-```console
-$ semver compare --allow-leading-v v1.2.3 1.2.3
-0
-```
+This project is licenced under the [MIT Licence](LICENSE).

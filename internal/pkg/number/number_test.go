@@ -15,136 +15,55 @@ import (
 
 var _ = Describe("number: ", func() {
 	var (
-		maxUint         = uint(1<<bits.UintSize - 1)
-		maxUintAsString = strconv.FormatUint(uint64(maxUint), 10)
+		maxUint                = uint(1<<bits.UintSize - 1)
+		maxUintAsString        = strconv.FormatUint(uint64(maxUint), 10)
+		maxUintPlusOneAsString = fmt.Sprintf("%.0f", float64(maxUint)+1.0)
 	)
 
 	Describe("func ParseUint(s string) (uint, error)", func() {
-		Context(`when s is "0"`, func() {
-			It("should return the corresponding uint", func() {
-				number, _ := number.ParseUint("0")
-				Expect(number).To(Equal(uint(0)))
-			})
-			It("should not error", func() {
-				_, err := number.ParseUint("0")
+		DescribeTable(
+			"when s corresponds to a valid unsigned integer, it should return the corresponding uint",
+			func(input string, expected uint) {
+				actual, err := number.ParseUint(input)
 				Expect(err).ShouldNot(HaveOccurred())
-			})
-		})
-		Context("when s corresponds to a negative number", func() {
-			It("should return 0", func() {
-				number, _ := number.ParseUint("-1")
-				Expect(number).To(Equal(uint(0)))
-			})
-			It("should error", func() {
-				_, err := number.ParseUint("-1")
+				Expect(actual).To(Equal(expected))
+			},
+			Entry("0", "0", uint(0)),
+			Entry("maximum unsigned integer", maxUintAsString, maxUint),
+		)
+		DescribeTable(
+			"when s corresponds to an invalid unsigned integer, it should return 0 and an error",
+			func(input string) {
+				actual, err := number.ParseUint(input)
 				Expect(err).Should(HaveOccurred())
-			})
-		})
-		Context("when s corresponds to the maximum unsigned integer", func() {
-			It("should return the corresponding uint", func() {
-				number, _ := number.ParseUint(maxUintAsString)
-				Expect(number).To(Equal(maxUint))
-			})
-			It("should not error", func() {
-				_, err := number.ParseUint(maxUintAsString)
-				Expect(err).ShouldNot(HaveOccurred())
-			})
-		})
-		Context("when s corresponds to the maximum unsigned integer + 1", func() {
-			maxUintPlusOneAsString := fmt.Sprintf("%.0f", float64(maxUint)+1.0)
-
-			It("should return 0", func() {
-				number, _ := number.ParseUint(maxUintPlusOneAsString)
-				Expect(number).To(Equal(uint(0)))
-			})
-			It("should error", func() {
-				_, err := number.ParseUint(maxUintPlusOneAsString)
-				Expect(err).Should(HaveOccurred())
-			})
-		})
+				Expect(actual).To(Equal(uint(0)))
+			},
+			Entry("negative number", "-1"),
+			Entry("maximum unsigned integer + 1", maxUintPlusOneAsString),
+		)
 	})
 
 	Describe("func MustParseUint(s string) uint", func() {
-		Context(`when s corresponds to a valid unsigned integer`, func() {
-			It("should return the corresponding uint", func() {
-				number := number.MustParseUint("0")
-				Expect(number).To(Equal(uint(0)))
-			})
-			It("should not panic", func() {
-				actual := func() {
-					_ = number.MustParseUint("0")
-				}
-				Expect(actual).ShouldNot(Panic())
-			})
+		It("should return the corresponding uint when s is valid", func() {
+			Expect(number.MustParseUint("42")).To(Equal(uint(42)))
 		})
-		Context(`when s corresponds to an invalid unsigned integer`, func() {
-			It("should panic", func() {
-				actual := func() {
-					_ = number.MustParseUint("-1")
-				}
-				Expect(actual).Should(Panic())
-			})
+		It("should panic when s is invalid", func() {
+			Expect(func() { number.MustParseUint("-1") }).To(Panic())
 		})
 	})
 
 	Describe("func IsNumeric(s string) bool", func() {
-		Describe("when s corresponds to a valid unsigned integer", func() {
-			DescribeTable(
-				"it ",
-				func(input string) {
-					actual := number.IsNumeric(input)
-					Expect(actual).To(BeTrue())
-				},
-				Entry("should return true", "0"),
-				Entry("should return true", "1"),
-				Entry("should return true", "4"),
-				Entry(maxUintAsString, maxUintAsString),
-			)
-		})
 		DescribeTable(
-			"when s corresponds to an invalid unsigned integer",
-			func(input string) {
-				actual := number.IsNumeric(input)
-				Expect(actual).To(BeFalse())
+			"it should report whether s is a numeric identifier",
+			func(input string, expected bool) {
+				Expect(number.IsNumeric(input)).To(Equal(expected))
 			},
-			Entry("should return false", ""),
-			Entry("should return false", "-1"),
-			Entry("should return false", "123d"),
-			Entry("should return false", "abc"),
-		)
-	})
-
-	Describe("min(x, y T) T", func() {
-		DescribeTable(
-			"when a == b",
-			func(a, b uint) {
-				result := min(a, b)
-				Expect(result).To(Equal(a))
-				Expect(result).To(Equal(b))
-			},
-			Entry("should return 0", uint(0), uint(0)),
-			Entry("should return 0", uint(1), uint(1)),
-			Entry("should return 0", maxUint, maxUint),
-		)
-		DescribeTable(
-			"when a < b ",
-			func(a, b uint) {
-				result := min(a, b)
-				Expect(result).To(Equal(a))
-			},
-			Entry("should return -1", uint(0), uint(1)),
-			Entry("should return -1", uint(1), uint(2)),
-			Entry("should return -1", maxUint-1, maxUint),
-		)
-		DescribeTable(
-			"when a > b ",
-			func(a, b uint) {
-				result := min(a, b)
-				Expect(result).To(Equal(b))
-			},
-			Entry("should return 1", uint(1), uint(0)),
-			Entry("should return 1", uint(2), uint(1)),
-			Entry("should return 1", maxUint, maxUint-1),
+			Entry("zero", "0", true),
+			Entry("single digit", "4", true),
+			Entry("maximum unsigned integer", maxUintAsString, true),
+			Entry("empty word", "", false),
+			Entry("negative number", "-1", false),
+			Entry("digits followed by a letter", "123d", false),
 		)
 	})
 })

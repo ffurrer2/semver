@@ -28,12 +28,12 @@ jobs:
     runs-on: ubuntu-26.04
     permissions:
       contents: read
-      id-token: write
     steps:
     - name: Checkout
       uses: actions/checkout@v7.0.1
       with:
         fetch-depth: 0
+        persist-credentials: false
 
     - name: Setup Go
       uses: actions/setup-go@v7.1.0
@@ -50,9 +50,6 @@ jobs:
       uses: goreleaser/goreleaser-action@v7.3.0
       with:
         install-only: true
-
-    - name: Setup cosign
-      uses: sigstore/cosign-installer@v4.1.4
 
     - name: Setup container-structure-test
       run: |
@@ -85,24 +82,19 @@ jobs:
     name: GoReleaser release (dry run)
     runs-on: ubuntu-26.04
     permissions:
-      actions: read
-      checks: write
       contents: read
-      id-token: write
       security-events: write
     steps:
     - name: Checkout
       uses: actions/checkout@v7.0.1
       with:
         fetch-depth: 0
+        persist-credentials: false
 
     - name: Setup Go
       uses: actions/setup-go@v7.1.0
       with:
         go-version-file: './go.mod'
-
-    - name: Setup cosign
-      uses: sigstore/cosign-installer@v4.1.4
 
     - name: Set environment variables
       run: |
@@ -125,7 +117,7 @@ jobs:
       uses: goreleaser/goreleaser-action@v7.3.0
       with:
         version: ${{ env.GORELEASER_VERSION }}
-        args: release --config build/package/.goreleaser.yaml --snapshot --skip=publish --clean
+        args: release --config build/package/.goreleaser.yaml --snapshot --skip=publish,sign --clean
 
     - name: Container structure test (distroless)
       uses: docker://gcr.io/gcp-runtimes/container-structure-test:latest@sha256:377f9a9bc00376b9fa6dc6a3a020dbe40e84ebe9481b71969aa3ff9d1c9ea17e
@@ -144,7 +136,6 @@ jobs:
         severity: 'HIGH,CRITICAL'
         format: 'sarif'
         output: 'trivy-results-distroless.sarif'
-        github-pat: '${{ secrets.GITHUB_TOKEN }}'
 
     - name: Inspect Trivy SARIF report (distroless)
       run: |

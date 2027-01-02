@@ -299,8 +299,17 @@ func comparePreReleaseIdentifier(a, b string) int {
 		return 0
 	}
 
-	if number.IsNumeric(a) && number.IsNumeric(b) {
-		return cmp.Compare(number.MustParseUint(a), number.MustParseUint(b))
+	aIsNumeric, bIsNumeric := number.IsNumeric(a), number.IsNumeric(b)
+	switch {
+	case aIsNumeric && bIsNumeric:
+		// Numeric identifiers have no leading zeroes, so the longer one is larger. Comparing them as strings avoids
+		// overflows, because the specification does not limit their size.
+		return cmp.Or(cmp.Compare(len(a), len(b)), strings.Compare(a, b))
+	case aIsNumeric:
+		// Numeric identifiers always have lower precedence than non-numeric identifiers.
+		return -1
+	case bIsNumeric:
+		return 1
 	}
 
 	return strings.Compare(a, b)
