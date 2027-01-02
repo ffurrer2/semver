@@ -12,7 +12,6 @@ workflows:
         - 'arduino/setup-task@v3.0.0'
         - 'github/codeql-action@v4.39.7'
         - 'goreleaser/goreleaser-action@v7.3.0'
-        - 'sigstore/cosign-installer@v4.1.4'
     '.github/workflows/codeql.yml': []
     '.github/workflows/dependency-review.yml': []
     '.github/workflows/devskim.yml': []
