@@ -25,19 +25,37 @@ scoop bucket add ffurrer2 https://github.com/ffurrer2/scoop-bucket
 scoop install semver
 ```
 
+### Verify signatures
+
+First, verify the checksum file’s signature with [Cosign](https://docs.sigstore.dev/quickstart/quickstart-cosign/):
+
+```shell
+$ VERSION=2.14.0
+$ cosign verify-blob \
+  --certificate-identity "https://github.com/ffurrer2/semver/.github/workflows/release.yml@refs/tags/v${VERSION}" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+  --bundle semver_checksums.txt.sigstore.json semver_checksums.txt
+Verified OK
+```
+
+Only after that succeeds, verify the downloaded artefacts with GNU `sha256sum`:
+
+```shell
+$ sha256sum --check --ignore-missing semver_checksums.txt
+semver_2.14.0_darwin_arm64.tar.gz: OK
+```
+
+### Verify attestation
+
+```shell
+$ gh attestation verify semver_2.14.0_darwin_arm64.tar.gz --repo ffurrer2/semver
+✓ Verification succeeded!
+```
+
 ### Build from source
 
 ```shell
 go install github.com/ffurrer2/semver/v2/cmd/semver@latest
-```
-
-### Verify signatures
-
-```shell
-cosign verify-blob \
-  --certificate-identity 'https://github.com/ffurrer2/semver/.github/workflows/release.yml@refs/tags/v1.2.3' \
-  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
-  --bundle checksums.txt.sigstore.json checksums.txt
 ```
 
 ## Usage
@@ -122,6 +140,6 @@ git commit:     10c573e1ec0a6aa302c6ace2d995793139ebc1e6
 git tree state: clean
 ```
 
-## License
+## Licence
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licenced under the [MIT Licence](LICENSE).

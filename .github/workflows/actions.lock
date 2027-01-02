@@ -27,6 +27,7 @@ workflows:
         - 'ruby/setup-ruby@v1.353.0'
     '.github/workflows/markdownlint.yml': []
     '.github/workflows/release.yml':
+        - 'actions/attest@v4.2.2'
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.1.0'
         - 'docker/login-action@v4.8.0'
@@ -35,6 +36,11 @@ workflows:
         - 'sigstore/cosign-installer@v4.1.4'
     '.github/workflows/yamllint.yml': []
 dependencies:
+    'actions/attest@v4.2.2':
+        ref: 'v4.2.2'
+        commit: 'sha1-1e69f48acb82d1966a394da916b4c1698aa569d6'
+        owner_id: 44036562
+        repo_id: 760701061
     'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae':
         ref: 'v5.0.5'
         commit: 'sha1-27d5ce7f107fe9357f9df03efb73ab90386fccae'

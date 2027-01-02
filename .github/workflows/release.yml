@@ -16,9 +16,10 @@ jobs:
     name: Create release
     runs-on: ubuntu-26.04
     permissions:
+      attestations: write
       contents: write
-      packages: write
       id-token: write
+      packages: write
     steps:
     - name: Checkout
       uses: actions/checkout@v7.0.1
@@ -68,3 +69,8 @@ jobs:
       with:
         version: ${{ env.GORELEASER_VERSION }}
         args: release --config build/package/.goreleaser.yaml --release-notes=${{ runner.temp }}/RELEASE_NOTES.md
+
+    - name: Generate artifact attestation
+      uses: actions/attest@v4.2.2
+      with:
+        subject-path: 'artifacts/dist/semver_*'
